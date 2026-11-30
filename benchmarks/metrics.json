@@ -368,6 +368,11 @@
         "alignment_method": "sheet_boundary_fallback",
         "reprojection_error_px": 3.4006838008559734e-14,
         "dynamic_threshold": 0.46746671199798584,
+        "single_mark": 5,
+        "blank": 0,
+        "multi_mark": 0,
+        "ambiguous": 0,
+        "latency_ms": 53.81499999202788,
         "responses": {
           "q1": [
             "C"
@@ -393,6 +398,11 @@
         "alignment_method": "sheet_boundary_fallback",
         "reprojection_error_px": 3.4006838008559734e-14,
         "dynamic_threshold": 0.46746671199798584,
+        "single_mark": 5,
+        "blank": 0,
+        "multi_mark": 0,
+        "ambiguous": 0,
+        "latency_ms": 43.58860000502318,
         "responses": {
           "q1": [
             "C"
@@ -420,49 +430,92 @@
           "file": "upsc_mock/answer_key.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.4639694094657898,
+          "single_mark": 76,
+          "blank": 10,
+          "multi_mark": 0,
+          "ambiguous": 14,
           "marked_questions": 81,
-          "ambiguous_questions": 14
+          "ambiguous_questions": 14,
+          "unmarked_median": 0.14698224775945246,
+          "marked_median": 0.7809565863014281,
+          "latency_ms": 466.3365000160411
         },
         {
           "file": "upsc_mock/angle-1.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.41697466373443604,
+          "single_mark": 68,
+          "blank": 27,
+          "multi_mark": 0,
+          "ambiguous": 5,
           "marked_questions": 73,
-          "ambiguous_questions": 5
+          "ambiguous_questions": 5,
+          "unmarked_median": 0.15603322483236698,
+          "marked_median": 0.677916088321684,
+          "latency_ms": 452.5839999841992
         },
         {
           "file": "upsc_mock/angle-2.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.35409945622086525,
+          "single_mark": 67,
+          "blank": 29,
+          "multi_mark": 0,
+          "ambiguous": 4,
           "marked_questions": 69,
-          "ambiguous_questions": 4
+          "ambiguous_questions": 4,
+          "unmarked_median": 0.07635260264721738,
+          "marked_median": 0.6318463077348443,
+          "latency_ms": 420.6626000232063
         },
         {
           "file": "upsc_mock/angle-3.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.380299499258399,
+          "single_mark": 67,
+          "blank": 27,
+          "multi_mark": 0,
+          "ambiguous": 6,
           "marked_questions": 71,
-          "ambiguous_questions": 6
+          "ambiguous_questions": 6,
+          "unmarked_median": 0.040142398008001776,
+          "marked_median": 0.7204565771128448,
+          "latency_ms": 419.11349998554215
         },
         {
           "file": "sample3_gsm/rgb-100-gsm.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.5157227739691734,
+          "single_mark": 72,
+          "blank": 26,
+          "multi_mark": 0,
+          "ambiguous": 2,
           "marked_questions": 73,
-          "ambiguous_questions": 2
+          "ambiguous_questions": 2,
+          "unmarked_median": 0.24475537753073393,
+          "marked_median": 0.7866901855468751,
+          "latency_ms": 349.3791999935638
         },
         {
           "file": "sample3_gsm/grayscale-80-gsm.jpg",
           "alignment_method": "sheet_boundary_fallback",
           "dynamic_threshold": 0.466261088848114,
+          "single_mark": 76,
+          "blank": 10,
+          "multi_mark": 0,
+          "ambiguous": 14,
           "marked_questions": 81,
-          "ambiguous_questions": 14
+          "ambiguous_questions": 14,
+          "unmarked_median": 0.14632702006114195,
+          "marked_median": 0.7861951605035755,
+          "latency_ms": 424.8560000269208
         }
       ],
       "cross_angle_consistency": {
         "angle-1_vs_angle-2.jpg": 0.96,
         "angle-1_vs_angle-3.jpg": 0.98,
-        "angle-1_vs_rgb-100-gsm.jpg": 0.98
+        "angle-1_vs_rgb-100-gsm.jpg": 0.98,
+        "answer_key_vs_grayscale-80-gsm.jpg": 1.0
       }
     },
     "sandeep_1507": [
@@ -471,90 +524,203 @@
         "alignment_method": "identity_fallback",
         "decoded_booklet_id": "1201901",
         "dynamic_threshold": 0.4895895905792713,
+        "single_mark": 195,
+        "blank": 2,
+        "multi_mark": 1,
+        "ambiguous": 2,
         "marked_questions": 198,
-        "ambiguous_questions": 2
+        "ambiguous_questions": 2,
+        "unmarked_median": 0.10007295969464276,
+        "marked_median": 0.8791062399137525,
+        "latency_ms": 512.3084999795537
       },
       {
         "file": "sandeep_1507/omr-2.png",
         "alignment_method": "identity_fallback",
         "decoded_booklet_id": "1033867",
         "dynamic_threshold": 0.4848998039960861,
+        "single_mark": 167,
+        "blank": 20,
+        "multi_mark": 0,
+        "ambiguous": 13,
         "marked_questions": 177,
-        "ambiguous_questions": 13
+        "ambiguous_questions": 13,
+        "unmarked_median": 0.09605589262451006,
+        "marked_median": 0.8737437389563383,
+        "latency_ms": 536.7528999922797
       },
       {
         "file": "sandeep_1507/omr-3.png",
         "alignment_method": "identity_fallback",
         "decoded_booklet_id": null,
         "dynamic_threshold": 0.39910632744431496,
+        "single_mark": 132,
+        "blank": 41,
+        "multi_mark": 0,
+        "ambiguous": 27,
         "marked_questions": 144,
-        "ambiguous_questions": 27
+        "ambiguous_questions": 27,
+        "unmarked_median": 0.07673860116413113,
+        "marked_median": 0.7214740756379041,
+        "latency_ms": 519.8730999836698
       }
     ],
     "omr_reader_tr": {
       "pairs_evaluated": 10,
       "student_id_agreement_rate": 1.0,
       "question_agreement_rate": 1.0,
+      "bubble_agreement_rate": 1.0,
+      "mean_latency_ms": 896.8150550004793,
       "pairs": [
         {
           "pair_index": 1,
           "student_id_color": "0244512054",
           "student_id_bw": "0244512054",
-          "question_agreement": 1.0
+          "tau_color": 0.5403694659471512,
+          "tau_bw": 0.5459989160299301,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 956.9655999948736,
+          "latency_bw_ms": 877.7987000066787
         },
         {
           "pair_index": 2,
           "student_id_color": "0244502046",
           "student_id_bw": "0244502046",
-          "question_agreement": 1.0
+          "tau_color": 0.55,
+          "tau_bw": 0.55,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 944.1555000084918,
+          "latency_bw_ms": 898.8987000193447
         },
         {
           "pair_index": 3,
           "student_id_color": "0244512352",
           "student_id_bw": "0244512352",
-          "question_agreement": 1.0
+          "tau_color": 0.5435293763875961,
+          "tau_bw": 0.5495218932628632,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 907.796799991047,
+          "latency_bw_ms": 817.5001000054181
         },
         {
           "pair_index": 4,
           "student_id_color": "0244512042",
           "student_id_bw": "0244512042",
-          "question_agreement": 1.0
+          "tau_color": 0.5271405875682831,
+          "tau_bw": 0.5341335535049438,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 913.2651000109036,
+          "latency_bw_ms": 854.7853000054602
         },
         {
           "pair_index": 5,
           "student_id_color": "0244512045",
           "student_id_bw": "0244512045",
-          "question_agreement": 1.0
+          "tau_color": 0.55,
+          "tau_bw": 0.55,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 967.1626999916043,
+          "latency_bw_ms": 849.5974999968894
         },
         {
           "pair_index": 6,
           "student_id_color": "0244512028",
           "student_id_bw": "0244512028",
-          "question_agreement": 1.0
+          "tau_color": 0.5051440522074699,
+          "tau_bw": 0.5124991312623024,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 941.0924999974668,
+          "latency_bw_ms": 835.4434999928344
         },
         {
           "pair_index": 7,
           "student_id_color": "0244512371",
           "student_id_bw": "0244512371",
-          "question_agreement": 1.0
+          "tau_color": 0.46205922961235046,
+          "tau_bw": 0.47060726583004,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 952.5131999980658,
+          "latency_bw_ms": 873.7669999827631
         },
         {
           "pair_index": 8,
           "student_id_color": "0244512058",
           "student_id_bw": "0244512058",
-          "question_agreement": 1.0
+          "tau_color": 0.5367733389139175,
+          "tau_bw": 0.5416757166385651,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 964.9160999979358,
+          "latency_bw_ms": 821.438599989051
         },
         {
           "pair_index": 9,
           "student_id_color": "0244512031",
           "student_id_bw": "0244512031",
-          "question_agreement": 1.0
+          "tau_color": 0.55,
+          "tau_bw": 0.55,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 931.1663999978919,
+          "latency_bw_ms": 822.786200005794
         },
         {
           "pair_index": 10,
           "student_id_color": "0244512370",
           "student_id_bw": "0244512370",
-          "question_agreement": 1.0
+          "tau_color": 0.55,
+          "tau_bw": 0.55,
+          "single_mark": 24,
+          "blank": 16,
+          "ambiguous_color": 0,
+          "ambiguous_bw": 0,
+          "question_agreement": 1.0,
+          "bubble_agreement": 1.0,
+          "latency_color_ms": 976.8066999968141,
+          "latency_bw_ms": 828.4449000202585
         }
       ]
     }

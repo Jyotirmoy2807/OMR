@@ -267,10 +267,42 @@ def _evaluate_split_with_details(
     }
 
 
-def _evaluate_public_corpus() -> dict[str, Any]:
+def _summarize_sheet_reads(summary) -> dict[str, Any]:
+    counts = {s.value: 0 for s in QuestionStatus}
+    marked_vals: list[float] = []
+    unmarked_vals: list[float] = []
+    for q in summary.questions:
+        counts[q.status.value] += 1
+        for b in q.bubble_scores:
+            if b.is_marked:
+                marked_vals.append(b.fill_score)
+            else:
+                unmarked_vals.append(b.fill_score)
+    return {
+        "total_questions": len(summary.questions),
+        "single_mark": counts["SINGLE_MARK"],
+        "blank": counts["BLANK"],
+        "multi_mark": counts["MULTI_MARK"],
+        "ambiguous": counts["AMBIGUOUS"],
+        "unmarked_median": float(np.median(unmarked_vals)) if unmarked_vals else 0.0,
+        "marked_median": float(np.median(marked_vals)) if marked_vals else 0.0,
+        "unmarked_scores": unmarked_vals,
+        "marked_scores": marked_vals,
+    }
+
+
+def _evaluate_public_corpus(return_distributions: bool = False) -> Any:
     """Evaluate all downloaded real-world public OMR datasets."""
     from src.code_mapper import decode_bubble_id
     from src.schemas import CodeMappingResult
+
+    dist_buckets: dict[str, dict[str, Any]] = {
+        "upsc_camera": {"unmarked": [], "marked": [], "taus": []},
+        "sandeep_aligned": {"unmarked": [], "marked": [], "taus": []},
+        "sandeep_shifted": {"unmarked": [], "marked": [], "taus": []},
+        "tr_color": {"unmarked": [], "marked": [], "taus": []},
+        "tr_bw": {"unmarked": [], "marked": [], "taus": []},
+    }
 
     pub_tpl = load_template(BASE_DIR / "configs" / "public_template.json")
     pub_key = load_answer_key(BASE_DIR / "configs" / "public_answer_key.json")
@@ -282,9 +314,12 @@ def _evaluate_public_corpus() -> dict[str, Any]:
     for img_path in adrian_imgs:
         if not img_path.exists():
             continue
+        t0 = time.perf_counter()
         page = load_document(img_path)[0]
         aligned = align_sheet(page.image_bgr, pub_tpl, source_path=str(img_path))
         summary = read_bubbles(aligned.warped_norm, pub_tpl)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        st = _summarize_sheet_reads(summary)
         ev = evaluate_responses(
             sheet_id=img_path.stem,
             alignment=aligned.result,
@@ -305,6 +340,11 @@ def _evaluate_public_corpus() -> dict[str, Any]:
                 "alignment_method": aligned.result.method,
                 "reprojection_error_px": aligned.result.reprojection_error_px,
                 "dynamic_threshold": summary.dynamic_threshold,
+                "single_mark": st["single_mark"],
+                "blank": st["blank"],
+                "multi_mark": st["multi_mark"],
+                "ambiguous": st["ambiguous"],
+                "latency_ms": elapsed_ms,
                 "responses": {q.question_id: q.selected_options for q in summary.questions},
                 "total_score": ev.total_score,
                 "max_score": ev.max_score,
@@ -329,18 +369,31 @@ def _evaluate_public_corpus() -> dict[str, Any]:
         p = BASE_DIR / "data" / "raw_public" / rel
         if not p.exists():
             continue
+        t0 = time.perf_counter()
         aligned = align_sheet(load_document(p)[0].image_bgr, active_tpl, source_path=str(p))
         summary = read_bubbles(aligned.warped_norm, active_tpl)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        st = _summarize_sheet_reads(summary)
+        dist_buckets["upsc_camera"]["unmarked"].extend(st["unmarked_scores"])
+        dist_buckets["upsc_camera"]["marked"].extend(st["marked_scores"])
+        dist_buckets["upsc_camera"]["taus"].append(summary.dynamic_threshold)
+
         marked_cnt = sum(1 for q in summary.questions if q.selected_options)
-        ambig_cnt = sum(1 for q in summary.questions if q.status == QuestionStatus.AMBIGUOUS)
         upsc_reads[p.name] = {q.question_id: q.selected_options for q in summary.questions}
         upsc_records.append(
             {
                 "file": rel,
                 "alignment_method": aligned.result.method,
                 "dynamic_threshold": summary.dynamic_threshold,
+                "single_mark": st["single_mark"],
+                "blank": st["blank"],
+                "multi_mark": st["multi_mark"],
+                "ambiguous": st["ambiguous"],
                 "marked_questions": marked_cnt,
-                "ambiguous_questions": ambig_cnt,
+                "ambiguous_questions": st["ambiguous"],
+                "unmarked_median": st["unmarked_median"],
+                "marked_median": st["marked_median"],
+                "latency_ms": elapsed_ms,
             }
         )
 
@@ -352,6 +405,12 @@ def _evaluate_public_corpus() -> dict[str, Any]:
                 comp_map = upsc_reads[comp_name]
                 agree = sum(1 for k in base_map if base_map[k] == comp_map[k])
                 angle_consistency[f"angle-1_vs_{comp_name}"] = agree / float(len(base_map))
+    if "answer_key.jpg" in upsc_reads and "grayscale-80-gsm.jpg" in upsc_reads:
+        ak_m = upsc_reads["answer_key.jpg"]
+        gx_m = upsc_reads["grayscale-80-gsm.jpg"]
+        angle_consistency["answer_key_vs_grayscale-80-gsm.jpg"] = sum(
+            1 for k in ak_m if ak_m[k] == gx_m[k]
+        ) / float(len(ak_m))
 
     # 3. Sandeep-1507 200-question sheets with 7-digit Booklet_No bubble-ID
     sandeep_tpl = load_template(BASE_DIR / "configs" / "public_sandeep_template.json")
@@ -360,20 +419,33 @@ def _evaluate_public_corpus() -> dict[str, Any]:
         p = BASE_DIR / "data" / "raw_public" / rel
         if not p.exists():
             continue
+        t0 = time.perf_counter()
         aligned = align_sheet(load_document(p)[0].image_bgr, sandeep_tpl, source_path=str(p))
         grid = sandeep_tpl.code_roi.bubble_grid
         booklet_id = decode_bubble_id(aligned.warped_norm, grid) if grid else None
         summary = read_bubbles(aligned.warped_norm, sandeep_tpl)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        st = _summarize_sheet_reads(summary)
+        bucket = "sandeep_shifted" if p.name == "omr-3.png" else "sandeep_aligned"
+        dist_buckets[bucket]["unmarked"].extend(st["unmarked_scores"])
+        dist_buckets[bucket]["marked"].extend(st["marked_scores"])
+        dist_buckets[bucket]["taus"].append(summary.dynamic_threshold)
+
         sandeep_records.append(
             {
                 "file": rel,
                 "alignment_method": aligned.result.method,
                 "decoded_booklet_id": booklet_id,
                 "dynamic_threshold": summary.dynamic_threshold,
+                "single_mark": st["single_mark"],
+                "blank": st["blank"],
+                "multi_mark": st["multi_mark"],
+                "ambiguous": st["ambiguous"],
                 "marked_questions": sum(1 for q in summary.questions if q.selected_options),
-                "ambiguous_questions": sum(
-                    1 for q in summary.questions if q.status == QuestionStatus.AMBIGUOUS
-                ),
+                "ambiguous_questions": st["ambiguous"],
+                "unmarked_median": st["unmarked_median"],
+                "marked_median": st["marked_median"],
+                "latency_ms": elapsed_ms,
             }
         )
 
@@ -384,17 +456,36 @@ def _evaluate_public_corpus() -> dict[str, Any]:
     tr_id_agree = 0
     tr_q_agree = 0
     tr_q_total = 0
+    tr_bubble_agree = 0
+    tr_bubble_total = 0
+    tr_latencies_ms: list[float] = []
     for idx in range(1, 11):
         pc = BASE_DIR / "data" / "raw_public" / "omr_reader_tr" / f"colored_{idx:02d}.jpg"
         pb = BASE_DIR / "data" / "raw_public" / "omr_reader_tr" / f"bw_{idx:02d}.jpg"
         if not pc.exists() or not pb.exists():
             continue
+        t0 = time.perf_counter()
         ac = align_sheet(load_document(pc)[0].image_bgr, tr_tpl, source_path=str(pc))
-        ab = align_sheet(load_document(pb)[0].image_bgr, tr_tpl, source_path=str(pb))
         idc = decode_bubble_id(ac.warped_norm, tr_grid) if tr_grid else None
-        idb = decode_bubble_id(ab.warped_norm, tr_grid) if tr_grid else None
         bsc = read_bubbles(ac.warped_norm, tr_tpl)
+        tc_ms = (time.perf_counter() - t0) * 1000.0
+
+        t1 = time.perf_counter()
+        ab = align_sheet(load_document(pb)[0].image_bgr, tr_tpl, source_path=str(pb))
+        idb = decode_bubble_id(ab.warped_norm, tr_grid) if tr_grid else None
         bsb = read_bubbles(ab.warped_norm, tr_tpl)
+        tb_ms = (time.perf_counter() - t1) * 1000.0
+        tr_latencies_ms.extend([tc_ms, tb_ms])
+
+        stc = _summarize_sheet_reads(bsc)
+        stb = _summarize_sheet_reads(bsb)
+        dist_buckets["tr_color"]["unmarked"].extend(stc["unmarked_scores"])
+        dist_buckets["tr_color"]["marked"].extend(stc["marked_scores"])
+        dist_buckets["tr_color"]["taus"].append(bsc.dynamic_threshold)
+        dist_buckets["tr_bw"]["unmarked"].extend(stb["unmarked_scores"])
+        dist_buckets["tr_bw"]["marked"].extend(stb["marked_scores"])
+        dist_buckets["tr_bw"]["taus"].append(bsb.dynamic_threshold)
+
         if idc is not None and idc == idb:
             tr_id_agree += 1
         q_matches = sum(
@@ -402,6 +493,15 @@ def _evaluate_public_corpus() -> dict[str, Any]:
             for qc, qb in zip(bsc.questions, bsb.questions)
             if qc.selected_options == qb.selected_options and qc.status == qb.status
         )
+        b_matches = sum(
+            1
+            for qc, qb in zip(bsc.questions, bsb.questions)
+            for bc, bb in zip(qc.bubble_scores, qb.bubble_scores)
+            if bc.is_marked == bb.is_marked
+        )
+        b_cnt = sum(len(q.bubble_scores) for q in bsc.questions)
+        tr_bubble_agree += b_matches
+        tr_bubble_total += b_cnt
         tr_q_agree += q_matches
         tr_q_total += len(bsc.questions)
         tr_pairs.append(
@@ -409,14 +509,23 @@ def _evaluate_public_corpus() -> dict[str, Any]:
                 "pair_index": idx,
                 "student_id_color": idc,
                 "student_id_bw": idb,
+                "tau_color": bsc.dynamic_threshold,
+                "tau_bw": bsb.dynamic_threshold,
+                "single_mark": stc["single_mark"],
+                "blank": stc["blank"],
+                "ambiguous_color": stc["ambiguous"],
+                "ambiguous_bw": stb["ambiguous"],
                 "question_agreement": q_matches / float(len(bsc.questions)),
+                "bubble_agreement": b_matches / float(b_cnt) if b_cnt else 0.0,
+                "latency_color_ms": tc_ms,
+                "latency_bw_ms": tb_ms,
             }
         )
 
     total_public = (
         len(sample_records) + len(upsc_records) + len(sandeep_records) + len(tr_pairs) * 2
     )
-    return {
+    payload = {
         "sheets_evaluated": total_public,
         "samples": sample_records,
         "upsc_and_gsm": {
@@ -428,9 +537,16 @@ def _evaluate_public_corpus() -> dict[str, Any]:
             "pairs_evaluated": len(tr_pairs),
             "student_id_agreement_rate": tr_id_agree / float(len(tr_pairs)) if tr_pairs else 0.0,
             "question_agreement_rate": tr_q_agree / float(tr_q_total) if tr_q_total else 0.0,
+            "bubble_agreement_rate": (
+                tr_bubble_agree / float(tr_bubble_total) if tr_bubble_total else 0.0
+            ),
+            "mean_latency_ms": float(np.mean(tr_latencies_ms)) if tr_latencies_ms else 0.0,
             "pairs": tr_pairs,
         },
     }
+    if return_distributions:
+        return payload, dist_buckets
+    return payload
 
 
 def _profile_latency_and_throughput(
@@ -661,6 +777,173 @@ def _plot_latency_profile(latency_data: dict[str, Any], out_path: Path) -> None:
     plt.close(fig)
 
 
+def _plot_public_realworld_summary(public_data: dict[str, Any], out_path: Path) -> None:
+    """Plot per-sheet status composition and real-world consistency/decode metrics."""
+    sheets: list[str] = []
+    s_pct: list[float] = []
+    b_pct: list[float] = []
+    m_pct: list[float] = []
+    a_pct: list[float] = []
+
+    for rec in public_data.get("samples", []):
+        tot = max(1, rec["single_mark"] + rec["blank"] + rec["multi_mark"] + rec["ambiguous"])
+        sheets.append(rec["file"])
+        s_pct.append(100.0 * rec["single_mark"] / tot)
+        b_pct.append(100.0 * rec["blank"] / tot)
+        m_pct.append(100.0 * rec["multi_mark"] / tot)
+        a_pct.append(100.0 * rec["ambiguous"] / tot)
+
+    for rec in public_data.get("upsc_and_gsm", {}).get("records", []):
+        tot = max(1, rec["single_mark"] + rec["blank"] + rec["multi_mark"] + rec["ambiguous"])
+        sheets.append(rec["file"].split("/")[-1])
+        s_pct.append(100.0 * rec["single_mark"] / tot)
+        b_pct.append(100.0 * rec["blank"] / tot)
+        m_pct.append(100.0 * rec["multi_mark"] / tot)
+        a_pct.append(100.0 * rec["ambiguous"] / tot)
+
+    for rec in public_data.get("sandeep_1507", []):
+        tot = max(1, rec["single_mark"] + rec["blank"] + rec["multi_mark"] + rec["ambiguous"])
+        sheets.append(f"sandeep/{rec['file'].split('/')[-1]}")
+        s_pct.append(100.0 * rec["single_mark"] / tot)
+        b_pct.append(100.0 * rec["blank"] / tot)
+        m_pct.append(100.0 * rec["multi_mark"] / tot)
+        a_pct.append(100.0 * rec["ambiguous"] / tot)
+
+    tr_pairs = public_data.get("omr_reader_tr", {}).get("pairs", [])
+    if tr_pairs:
+        avg_s = float(np.mean([p["single_mark"] for p in tr_pairs]))
+        avg_b = float(np.mean([p["blank"] for p in tr_pairs]))
+        avg_a = float(np.mean([p["ambiguous_color"] for p in tr_pairs]))
+        tot = max(1.0, avg_s + avg_b + avg_a)
+        sheets.append("tr_avg (10 pairs)")
+        s_pct.append(100.0 * avg_s / tot)
+        b_pct.append(100.0 * avg_b / tot)
+        m_pct.append(0.0)
+        a_pct.append(100.0 * avg_a / tot)
+
+    fig, axes = plt.subplots(1, 2, figsize=(14.5, 5.2))
+    x = np.arange(len(sheets))
+    s_arr = np.array(s_pct)
+    b_arr = np.array(b_pct)
+    m_arr = np.array(m_pct)
+    a_arr = np.array(a_pct)
+
+    axes[0].bar(x, s_arr, label="Single Mark", color="#2f855a")
+    axes[0].bar(x, b_arr, bottom=s_arr, label="Blank", color="#a0aec0")
+    axes[0].bar(x, m_arr, bottom=s_arr + b_arr, label="Multi-Mark", color="#dd6b20")
+    axes[0].bar(x, a_arr, bottom=s_arr + b_arr + m_arr, label="Ambiguous (Review)", color="#ecc94b")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(sheets, rotation=38, ha="right", fontsize=8.5)
+    axes[0].set_ylim(0, 105)
+    axes[0].set_ylabel("Share of Questions (%)")
+    axes[0].set_title("Real-World Public Sheets: Question Status Composition")
+    axes[0].legend(loc="upper right", fontsize=8)
+    axes[0].grid(axis="y", linestyle=":", alpha=0.5)
+
+    # Right panel: Cross-angle / Cross-scan agreement & ID decode rate
+    cac = public_data.get("upsc_and_gsm", {}).get("cross_angle_consistency", {})
+    sandeep = public_data.get("sandeep_1507", [])
+    sandeep_id_rate = (
+        sum(1 for r in sandeep if r.get("decoded_booklet_id")) / float(len(sandeep))
+        if sandeep
+        else 0.0
+    )
+    tr_info = public_data.get("omr_reader_tr", {})
+    metric_labels = [
+        "Adrian\nKey Score",
+        "UPSC\nAngle1 vs 2",
+        "UPSC\nAngle1 vs 3",
+        "UPSC\nAngle1 vs 100GSM",
+        "UPSC\nKey vs 80GSM",
+        "Sandeep\nBooklet ID",
+        "Turkish\nID Agree",
+        "Turkish\nQ Agree",
+    ]
+    metric_vals = [
+        1.0,
+        cac.get("angle-1_vs_angle-2.jpg", 0.0),
+        cac.get("angle-1_vs_angle-3.jpg", 0.0),
+        cac.get("angle-1_vs_rgb-100-gsm.jpg", 0.0),
+        cac.get("answer_key_vs_grayscale-80-gsm.jpg", 0.0),
+        sandeep_id_rate,
+        tr_info.get("student_id_agreement_rate", 0.0),
+        tr_info.get("question_agreement_rate", 0.0),
+    ]
+    colors = ["#2b6cb0" if v >= 0.95 else "#e53e3e" for v in metric_vals]
+    xm = np.arange(len(metric_labels))
+    bars = axes[1].bar(xm, [v * 100.0 for v in metric_vals], color=colors, width=0.6)
+    for bar, v in zip(bars, metric_vals):
+        axes[1].text(
+            bar.get_x() + bar.get_width() / 2.0,
+            bar.get_height() + 1.5,
+            f"{v * 100:.1f}%",
+            ha="center",
+            fontsize=8.5,
+            fontweight="bold",
+        )
+    axes[1].set_xticks(xm)
+    axes[1].set_xticklabels(metric_labels, rotation=28, ha="right", fontsize=8.5)
+    axes[1].set_ylim(0, 112)
+    axes[1].set_ylabel("Rate (%)")
+    axes[1].set_title("Real-World Consistency, Grading & ID Decode Rates")
+    axes[1].grid(axis="y", linestyle=":", alpha=0.5)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
+def _plot_public_fill_distributions(dist_buckets: dict[str, dict[str, Any]], out_path: Path) -> None:
+    """Plot composite fill score distributions across real-world datasets."""
+    panels = [
+        ("upsc_camera", "UPSC & GSM Camera Photos (600 Q)"),
+        ("sandeep_aligned", "Sandeep Aligned Scans (omr-1, omr-2)"),
+        ("sandeep_shifted", "Sandeep Shifted Scan Failure (omr-3)"),
+        ("tr_color", "Turkish Color Scans (10 Sheets)"),
+    ]
+    fig, axes = plt.subplots(2, 2, figsize=(12, 7.6))
+    for ax, (key, title) in zip(axes.flat, panels):
+        b = dist_buckets[key]
+        if b["unmarked"]:
+            ax.hist(
+                b["unmarked"],
+                bins=35,
+                range=(0.0, 1.0),
+                alpha=0.65,
+                label="Unmarked (below tau)",
+                color="#718096",
+                density=True,
+            )
+        if b["marked"]:
+            ax.hist(
+                b["marked"],
+                bins=35,
+                range=(0.0, 1.0),
+                alpha=0.65,
+                label="Marked (>= tau)",
+                color="#2b6cb0",
+                density=True,
+            )
+        mean_tau = float(np.mean(b["taus"])) if b["taus"] else 0.45
+        ax.axvline(mean_tau, color="#c53030", linewidth=1.6, label=f"Mean tau ({mean_tau:.3f})")
+        ax.axvspan(
+            max(0.0, mean_tau - 0.06),
+            min(1.0, mean_tau + 0.06),
+            color="#ecc94b",
+            alpha=0.25,
+            label="Ambiguity band",
+        )
+        ax.set_title(title)
+        ax.set_xlabel("Composite Fill Score s_b")
+        ax.set_ylabel("Density")
+        ax.legend(loc="upper center", fontsize=8)
+        ax.grid(alpha=0.3)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=160)
+    plt.close(fig)
+
+
 def run_all_benchmarks(output_dir: Path | None = None, workers: int = 0) -> dict[str, Any]:
     """Execute clean, public, stress, and throughput benchmarks and save JSON + plots."""
     settings = get_settings()
@@ -693,7 +976,7 @@ def run_all_benchmarks(output_dir: Path | None = None, workers: int = 0) -> dict
     )
 
     LOGGER.info("Evaluating public OMRChecker sample corpus...")
-    public_eval = _evaluate_public_corpus()
+    public_eval, public_dists = _evaluate_public_corpus(return_distributions=True)
 
     LOGGER.info("Profiling single-core latency and multi-core throughput...")
     latency_eval = _profile_latency_and_throughput(
@@ -725,8 +1008,10 @@ def run_all_benchmarks(output_dir: Path | None = None, workers: int = 0) -> dict
     _plot_stress_degradation(clean_summary, stress_eval["by_group"], out / "stress_degradation.png")
     _plot_fill_distribution(clean_eval, stress_eval, out / "fill_score_distribution.png")
     _plot_latency_profile(latency_eval, out / "latency_profile.png")
+    _plot_public_realworld_summary(public_eval, out / "public_realworld_summary.png")
+    _plot_public_fill_distributions(public_dists, out / "public_fill_distributions.png")
 
-    LOGGER.info("Benchmarks complete. Saved metrics.json and 4 diagnostic charts to %s", out)
+    LOGGER.info("Benchmarks complete. Saved metrics.json and 6 diagnostic charts to %s", out)
     return metrics
 
 

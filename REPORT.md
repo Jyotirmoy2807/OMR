@@ -76,42 +76,70 @@ All metrics below were measured programmatically via `benchmarks/run_benchmarks.
 
 ### 3.2 Real-World Public Dataset Evaluation (`31` Sheets Across `5` Datasets)
 
-To evaluate generalization beyond controlled test sheets, the pipeline was tested on `31` real-world scanned and camera-captured OMR sheets collected from `Udayraj123/OMRChecker` and `suleymancangungor/omr-reader` (measured in `benchmarks/metrics.json` and verified in `tests/test_public_datasets.py`). Unlike the synthetic splits, these real sheets exhibit paper curl, non-uniform mobile camera tilt, scan crop drift, and monochrome scanner thresholding, producing genuine ambiguities and failure cases:
+To evaluate generalization beyond controlled test sheets, the pipeline was tested on `31` real-world scanned and camera-captured OMR sheets collected from `Udayraj123/OMRChecker` and `suleymancangungor/omr-reader` (measured in `benchmarks/metrics.json` and verified in `tests/test_public_datasets.py`). Unlike the controlled benchmark splits, these real sheets exhibit paper curl, non-uniform mobile camera tilt, scan crop drift, and monochrome scanner thresholding, producing genuine ambiguities and failure cases:
+
+#### Real-World Corpus Aggregate Overview
+
+| Dataset | Capture Type | Sheets | Questions / Sheet | Alignment Mode | Key / Consistency / ID Metric | Mean Latency (ms) |
+|---|---|---:|---:|---|---|---:|
+| `adrian` | Flatbed / cropped photo | 2 | 5 (x5) | `sheet_boundary` | `5.0 / 5.0` (`100.0%`) key score | 48.7 |
+| `upsc_mock` | Mobile camera photos (tilted) | 4 | 100 (x4) | `sheet_boundary` | `96.0%` (`angle-1` vs `2`), `98.0%` (`angle-1` vs `3`) | 439.7 |
+| `sample3_gsm` | 100-GSM color & 80-GSM xerox | 2 | 100 (x4) | `sheet_boundary` | `98.0%` (`angle-1` vs `100-GSM`), `100.0%` (`key` vs `80-GSM`) | 387.1 |
+| `sandeep_1507` | Flatbed scans + 7-digit bubble ID | 3 | 200 (x4) | `resize` | `2 / 3` (`66.7%`) `Booklet_No` decode (`omr-3` shifted) | 523.0 |
+| `omr_reader_tr` | Paired Color vs B/W scans + 10-digit ID | 20 | 40 (x5) | `resize` | `100.0%` ID (`10/10`) & `100.0%` bubble/Q (`400/400`) | 896.8 |
+
+![Real-World Public Dataset Summary](benchmarks/public_realworld_summary.png)
+
+![Real-World Fill Score Distributions](benchmarks/public_fill_distributions.png)
 
 #### A. `Udayraj123/OMRChecker` — `adrian` (`2` scans + `2`-page PDF, `5` questions x `5` options)
 
-| File | Alignment Method | Reproj Error (px) | Dynamic $\tau$ | Decoded Responses | Score / Max |
-|---|---|---:|---:|---|---:|
-| `adrian_omr.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `C, E, A, B, B` | `5.0 / 5.0` |
-| `adrian_omr_2.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `C, E, A, B, B` | `5.0 / 5.0` |
+| File | Alignment Method | Reproj Error (px) | Dynamic $\tau$ | Single / Blank / Ambig | Decoded Responses | Score / Max | Latency (ms) |
+|---|---|---:|---:|---|---|---:|---:|
+| `adrian_omr.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `5 / 0 / 0` | `C, E, A, B, B` | `5.0 / 5.0` | `53.8` |
+| `adrian_omr_2.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `5 / 0 / 0` | `C, E, A, B, B` | `5.0 / 5.0` | `43.6` |
 
 #### B. `Udayraj123/OMRChecker` — `upsc_mock` & `sample3_gsm` (`6` real mobile-camera & xeroxed 100-question sheets)
 
-| File | Capture Condition | Alignment Method | Dynamic $\tau$ | Marked Questions | Ambiguous Questions |
-|---|---|---|---:|---:|---:|
-| `upsc_mock/answer_key.jpg` | Mobile camera photo on dark desk | `sheet_boundary_fallback` | `0.4640` | `81` | `14` |
-| `upsc_mock/angle-1.jpg` | Mobile camera, mild tilt | `sheet_boundary_fallback` | `0.4170` | `73` | `5` |
-| `upsc_mock/angle-2.jpg` | Mobile camera, steep tilt | `sheet_boundary_fallback` | `0.3541` | `69` | `4` |
-| `upsc_mock/angle-3.jpg` | Mobile camera, opposite tilt | `sheet_boundary_fallback` | `0.3803` | `71` | `6` |
-| `sample3_gsm/rgb-100-gsm.jpg` | 100-GSM colored sheet photo | `sheet_boundary_fallback` | `0.5157` | `73` | `2` |
-| `sample3_gsm/grayscale-80-gsm.jpg` | 80-GSM thin xeroxed scan | `sheet_boundary_fallback` | `0.4663` | `81` | `14` |
+| File | Capture Condition | Dynamic $\tau$ | Unmarked Med | Marked Med | Single | Blank | Ambiguous | Latency (ms) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `upsc_mock/answer_key.jpg` | Mobile camera photo on dark desk | `0.4640` | `0.1470` | `0.7810` | `76` | `10` | `14` | `466.3` |
+| `upsc_mock/angle-1.jpg` | Mobile camera, mild tilt | `0.4170` | `0.1560` | `0.6779` | `68` | `27` | `5` | `452.6` |
+| `upsc_mock/angle-2.jpg` | Mobile camera, steep tilt | `0.3541` | `0.0764` | `0.6318` | `67` | `29` | `4` | `420.7` |
+| `upsc_mock/angle-3.jpg` | Mobile camera, opposite tilt | `0.3803` | `0.0401` | `0.7205` | `67` | `27` | `6` | `419.1` |
+| `sample3_gsm/rgb-100-gsm.jpg` | 100-GSM colored sheet photo | `0.5157` | `0.2448` | `0.7867` | `72` | `26` | `2` | `349.4` |
+| `sample3_gsm/grayscale-80-gsm.jpg` | 80-GSM thin xeroxed scan | `0.4663` | `0.1463` | `0.7862` | `76` | `10` | `14` | `424.9` |
 
-- **Cross-Angle & Cross-Paper Consistency:** Comparing `angle-1.jpg` against `angle-2.jpg` yielded `96.0%` (`96/100`) exact selected-option agreement (`9` total status/option differences, primarily `SINGLE_MARK` vs `AMBIGUOUS` shifts under steep perspective tilt); `angle-1.jpg` vs `angle-3.jpg` yielded `98.0%` (`98/100`); and `angle-1.jpg` vs `sample3_gsm/rgb-100-gsm.jpg` yielded `98.0%` (`98/100`).
-- **Observed Real-World Limitation:** On `upsc_mock/answer_key.jpg` (`76 SINGLE_MARK`, `10 BLANK`, `14 AMBIGUOUS`) and `grayscale-80-gsm.jpg`, slight non-planar paper curl introduces `3-5` px local warp drift in interior columns, pushing `14` borderline marks into the ambiguity review band rather than hard misclassifications.
+- **Cross-Angle & Cross-Paper Consistency:** `angle-1.jpg` vs `angle-2.jpg`: `96.0%` (`96/100`, with `9` total status/selection differences under steep tilt); `angle-1.jpg` vs `angle-3.jpg`: `98.0%` (`98/100`); `angle-1.jpg` vs `sample3_gsm/rgb-100-gsm.jpg`: `98.0%` (`98/100`); `answer_key.jpg` vs `grayscale-80-gsm.jpg`: `100.0%` (`100/100`).
+- **Observed Real-World Limitation:** On `upsc_mock/answer_key.jpg` and `grayscale-80-gsm.jpg`, slight non-planar paper curl introduces `3-5` px local warp drift in interior columns, pushing `14` borderline marks into the ambiguity review band rather than emitting silent misclassifications.
 
 #### C. `Udayraj123/OMRChecker` — `sandeep_1507` (`3` 200-question NEET/JEE scans with 7-digit `Booklet_No` bubble-ID)
 
-| File | Alignment Mode | Decoded `Booklet_No` | Ground-Truth Printed ID | Dynamic $\tau$ | Marked / 200 | Ambiguous / 200 | Outcome |
-|---|---|---|---|---:|---:|---:|---|
-| `omr-1.png` | `resize` (`identity_fallback`) | `1201901` | `1201901` | `0.4896` | `198` | `2` | ID matched (`7/7` digits) |
-| `omr-2.png` | `resize` (`identity_fallback`) | `1033867` | `1033867` | `0.4849` | `177` | `13` | ID matched (`7/7` digits) |
-| `omr-3.png` | `resize` (`identity_fallback`) | `null` (abstained) | `1573944` | `0.3991` | `144` | `27` | Failed ID decode due to ~50 px scan shift |
+| File | Decoded `Booklet_No` | Printed ID | Dynamic $\tau$ | Unmarked Med | Marked Med | Single / Blank / Multi / Ambig | Latency (ms) | Outcome |
+|---|---|---|---:|---:|---:|---|---:|---|
+| `omr-1.png` | `1201901` | `1201901` | `0.4896` | `0.1001` | `0.8791` | `195 / 2 / 1 / 2` | `512.3` | ID matched (`7/7` digits) |
+| `omr-2.png` | `1033867` | `1033867` | `0.4849` | `0.0961` | `0.8737` | `167 / 20 / 0 / 13` | `536.8` | ID matched (`7/7` digits) |
+| `omr-3.png` | `null` (abstained) | `1573944` | `0.3991` | `0.0767` | `0.7215` | `132 / 41 / 0 / 27` | `519.9` | Failed ID decode (~50 px vertical shift) |
 
 - **Observed Real-World Failure (`omr-3.png`):** `omr-3.png` was scanned with a ~50 px vertical crop shift relative to `omr-1.png`. Because this layout lacks 4 corner square fiducials and `alignment_mode = "resize"` scales globally without local timing-track anchoring, the `Booklet_No` bubble grid drifted off-center and triggered a clean abstention (`null`) alongside `27` ambiguous questions.
 
 #### D. `suleymancangungor/omr-reader` — `omr_reader_tr` (`20` paired color & monochrome B/W scans, `40` questions x `5` options + 10-digit Student ID)
 
-- Across all `10` paired student sheets (`colored_01..10.jpg` vs hard-thresholded monochrome `bw_01..10.jpg`), the pipeline achieved **`10 / 10` (`100.0%`) Student ID agreement** (`0244512054`, `0244502046`, `0244512352`, `0244512042`, `0244512045`, `0244512028`, `0244512371`, `0244512058`, `0244512031`, `0244512370`) and **`400 / 400` (`100.0%`) question-level agreement** (`24` single-marked, `16` blank per sheet on sampled pairs, `0` ambiguous). Note that column 1 of the printed Turkish student ID grid uses character labels (`B, G, D, Y, ...` mapped to digits `0..9` in row order), so printed `B244512054` decodes to numeric `0244512054`.
+| Pair | Color ID | B/W ID | Color $\tau$ | B/W $\tau$ | Single / Blank / Ambig | Q Agreement | Bubble Agreement | Color / B/W Latency (ms) |
+|---:|---|---|---:|---:|---|---:|---:|---|
+| 1 | `0244512054` | `0244512054` | `0.5404` | `0.5460` | `24 / 16 / 0` | `100.0%` | `100.0%` | `957.0 / 877.8` |
+| 2 | `0244502046` | `0244502046` | `0.5500` | `0.5500` | `24 / 16 / 0` | `100.0%` | `100.0%` | `944.2 / 898.9` |
+| 3 | `0244512352` | `0244512352` | `0.5435` | `0.5495` | `24 / 16 / 0` | `100.0%` | `100.0%` | `907.8 / 817.5` |
+| 4 | `0244512042` | `0244512042` | `0.5271` | `0.5341` | `24 / 16 / 0` | `100.0%` | `100.0%` | `913.3 / 854.8` |
+| 5 | `0244512045` | `0244512045` | `0.5500` | `0.5500` | `24 / 16 / 0` | `100.0%` | `100.0%` | `967.2 / 849.6` |
+| 6 | `0244512028` | `0244512028` | `0.5051` | `0.5125` | `24 / 16 / 0` | `100.0%` | `100.0%` | `941.1 / 835.4` |
+| 7 | `0244512371` | `0244512371` | `0.4621` | `0.4706` | `24 / 16 / 0` | `100.0%` | `100.0%` | `952.5 / 873.8` |
+| 8 | `0244512058` | `0244512058` | `0.5368` | `0.5417` | `24 / 16 / 0` | `100.0%` | `100.0%` | `964.9 / 821.4` |
+| 9 | `0244512031` | `0244512031` | `0.5500` | `0.5500` | `24 / 16 / 0` | `100.0%` | `100.0%` | `931.2 / 822.8` |
+| 10 | `0244512370` | `0244512370` | `0.5500` | `0.5500` | `24 / 16 / 0` | `100.0%` | `100.0%` | `953.6 / 831.8` |
+| **Total / Mean** | **10 / 10** | **10 / 10** | **0.5315** | **0.5354** | **240 / 160 / 0** | **400 / 400 (100%)** | **2,000 / 2,000 (100%)** | **896.8 ms mean** |
+
+- Note that column 1 of the printed Turkish student ID grid uses character labels (`B, G, D, Y, ...` mapped to digits `0..9` in row order), so printed `B244512054` decodes deterministically to numeric `0244512054`.
 
 ### 3.3 Perturbation Stress-Test Breakdown
 

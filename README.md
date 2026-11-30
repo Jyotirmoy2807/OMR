@@ -42,11 +42,13 @@ OMR/
 │   └── generate_benchmark_data.py    # Deterministic configs and clean/stress benchmark builder
 ├── benchmarks/
 │   ├── run_benchmarks.py             # Accuracy, F1, FPR/FNR, latency, throughput, and plotting
-│   ├── metrics.json                  # Measured benchmark results
+│   ├── metrics.json                  # Measured benchmark and real-world public metrics
 │   ├── confusion_matrix.png
 │   ├── stress_degradation.png
 │   ├── fill_score_distribution.png
-│   └── latency_profile.png
+│   ├── latency_profile.png
+│   ├── public_realworld_summary.png  # Real-world status breakdown and consistency/ID rates
+│   └── public_fill_distributions.png # Real-world composite fill score distributions
 └── tests/
     ├── test_data_contracts.py
     ├── test_alignment.py
@@ -111,12 +113,17 @@ OMR/
 
 ## Real-World Public Datasets Included (`data/raw_public/`)
 
-| Dataset | Source | Sheets | Summary of Measured Results |
-|---|---|---:|---|
-| `adrian` | `Udayraj123/OMRChecker` | 2 + PDF | `5.0 / 5.0` exact match via `sheet_boundary_fallback` |
-| `upsc_mock` & `sample3_gsm` | `Udayraj123/OMRChecker` | 6 | Mobile-camera photos & 80-GSM xerox; `96%`–`98%` cross-angle agreement (`4`–`14` ambiguous marks from paper curl) |
-| `sandeep_1507` | `Udayraj123/OMRChecker` | 3 | `200`-question NEET/JEE scans; decoded `1201901` (`omr-1`) & `1033867` (`omr-2`), abstained on shifted `omr-3` (`null`) |
-| `omr_reader_tr` | `suleymancangungor/omr-reader` | 20 | `10` paired color vs monochrome B/W scans; `10/10` ID agreement and `400/400` question agreement |
+| Dataset | Source | Sheets | Questions | Measured Metrics & Observed Real-World Issues |
+|---|---|---:|---:|---|
+| `adrian` | `Udayraj123/OMRChecker` | 2 + PDF | 5 (x5) | `5.0 / 5.0` (`100%`) key score via `sheet_boundary_fallback`; `48.7 ms` mean latency |
+| `upsc_mock` | `Udayraj123/OMRChecker` | 4 | 100 (x4) | Tilted mobile-camera photos; `96.0%` (`angle-1` vs `2`) & `98.0%` (`angle-1` vs `3`) agreement; `4`–`14` ambiguous marks from paper curl |
+| `sample3_gsm` | `Udayraj123/OMRChecker` | 2 | 100 (x4) | 100-GSM color photo (`98.0%` agreement with `angle-1`) & 80-GSM xerox (`100.0%` agreement with `answer_key.jpg`, `14` ambiguous) |
+| `sandeep_1507` | `Udayraj123/OMRChecker` | 3 | 200 (x4) | Decoded `Booklet_No` on `omr-1` (`1201901`) & `omr-2` (`1033867`); **abstained on shifted `omr-3`** (`null`, `27` ambiguous due to ~50 px scan shift) |
+| `omr_reader_tr` | `suleymancangungor/omr-reader` | 20 | 40 (x5) | `10` color vs B/W scan pairs; `10/10` (`100%`) Student ID & `400/400` (`100%`) question (`2,000/2,000` bubble) agreement; `896.8 ms` mean |
+
+Diagnostic plots generated in [benchmarks/](file:///d:/Github/OMR/benchmarks):
+- [public_realworld_summary.png](file:///d:/Github/OMR/benchmarks/public_realworld_summary.png)
+- [public_fill_distributions.png](file:///d:/Github/OMR/benchmarks/public_fill_distributions.png)
 
 Each evaluation run exports:
 - `results.csv` and `results.json` (per-sheet scores, thresholds, alignment diagnostics, and question breakdowns)
