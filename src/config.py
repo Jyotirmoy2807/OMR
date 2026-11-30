@@ -60,7 +60,7 @@ def get_settings() -> OMRSettings:
         code_map_path=_resolve_path("OMR_CODE_MAP_PATH", "configs/code_to_rollno.csv"),
         output_dir=_resolve_path("OMR_OUTPUT_DIR", "outputs"),
         target_dpi=_get_int("OMR_TARGET_DPI", 200),
-        bg_kernel_size=_get_int("OMR_BG_KERNEL_SIZE", 51),
+        bg_kernel_size=_get_int("OMR_BG_KERNEL_SIZE", 85),
         bubble_core_ratio=_get_float("OMR_BUBBLE_CORE_RATIO", 0.70),
         threshold_min=_get_float("OMR_THRESHOLD_MIN", 0.25),
         threshold_max=_get_float("OMR_THRESHOLD_MAX", 0.55),

@@ -424,19 +424,32 @@ def render_sheet_image(
 
 
 def _apply_affine_rotation(
-    image: np.ndarray, angle_deg: float, shift_x: float = 0.0, shift_y: float = 0.0
+    image: np.ndarray,
+    angle_deg: float,
+    shift_x: float = 0.0,
+    shift_y: float = 0.0,
+    expand_canvas: bool = False,
 ) -> np.ndarray:
     h, w = image.shape[:2]
     mat = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), angle_deg, 1.0)
-    mat[0, 2] += shift_x
-    mat[1, 2] += shift_y
+    if expand_canvas:
+        cos_a = abs(mat[0, 0])
+        sin_a = abs(mat[0, 1])
+        out_w = int(np.ceil(h * sin_a + w * cos_a)) + 40
+        out_h = int(np.ceil(h * cos_a + w * sin_a)) + 40
+        mat[0, 2] += (out_w / 2.0) - (w / 2.0) + shift_x
+        mat[1, 2] += (out_h / 2.0) - (h / 2.0) + shift_y
+    else:
+        out_w, out_h = w, h
+        mat[0, 2] += shift_x
+        mat[1, 2] += shift_y
     return cv2.warpAffine(
         image,
         mat,
-        (w, h),
+        (out_w, out_h),
         flags=cv2.INTER_LINEAR,
         borderMode=cv2.BORDER_CONSTANT,
-        borderValue=(220, 220, 220),
+        borderValue=(215, 215, 215),
     )
 
 
@@ -616,7 +629,7 @@ def generate_all(base_dir: Path | None = None, seed: int = 42) -> None:
             shift_y=float(rng.uniform(-6.0, 6.0)),
         )
         img_path = clean_dir / f"{sheet_id}.png"
-        cv2.imwrite(str(img_path), img)
+        cv2.imwrite(str(img_path), img, [cv2.IMWRITE_PNG_COMPRESSION, 1])
 
         score = compute_expected_score(responses, answer_key, paper_set)
         row = {
@@ -741,7 +754,7 @@ def generate_all(base_dir: Path | None = None, seed: int = 42) -> None:
 
         if p_type == "rotation":
             angle = float(p_level.replace("deg", ""))
-            img = _apply_affine_rotation(img, angle_deg=angle)
+            img = _apply_affine_rotation(img, angle_deg=angle, expand_canvas=True)
         elif p_type == "projective_tilt":
             img = _apply_projective_tilt(img, rng)
         elif p_type == "shadow_gradient":
@@ -758,7 +771,7 @@ def generate_all(base_dir: Path | None = None, seed: int = 42) -> None:
             img = _apply_low_resolution(img, target_dpi=150)
 
         img_path = stress_dir / f"{sheet_id}.png"
-        cv2.imwrite(str(img_path), img)
+        cv2.imwrite(str(img_path), img, [cv2.IMWRITE_PNG_COMPRESSION, 1])
 
         score = (
             0.0
