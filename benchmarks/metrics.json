@@ -361,7 +361,7 @@
   },
   "stress_failure_autopsy": [],
   "public_corpus": {
-    "sheets_evaluated": 2,
+    "sheets_evaluated": 31,
     "samples": [
       {
         "file": "adrian_omr.png",
@@ -413,7 +413,151 @@
         "total_score": 5.0,
         "max_score": 5.0
       }
-    ]
+    ],
+    "upsc_and_gsm": {
+      "records": [
+        {
+          "file": "upsc_mock/answer_key.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.4639694094657898,
+          "marked_questions": 81,
+          "ambiguous_questions": 14
+        },
+        {
+          "file": "upsc_mock/angle-1.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.41697466373443604,
+          "marked_questions": 73,
+          "ambiguous_questions": 5
+        },
+        {
+          "file": "upsc_mock/angle-2.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.35409945622086525,
+          "marked_questions": 69,
+          "ambiguous_questions": 4
+        },
+        {
+          "file": "upsc_mock/angle-3.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.380299499258399,
+          "marked_questions": 71,
+          "ambiguous_questions": 6
+        },
+        {
+          "file": "sample3_gsm/rgb-100-gsm.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.5157227739691734,
+          "marked_questions": 73,
+          "ambiguous_questions": 2
+        },
+        {
+          "file": "sample3_gsm/grayscale-80-gsm.jpg",
+          "alignment_method": "sheet_boundary_fallback",
+          "dynamic_threshold": 0.466261088848114,
+          "marked_questions": 81,
+          "ambiguous_questions": 14
+        }
+      ],
+      "cross_angle_consistency": {
+        "angle-1_vs_angle-2.jpg": 0.96,
+        "angle-1_vs_angle-3.jpg": 0.98,
+        "angle-1_vs_rgb-100-gsm.jpg": 0.98
+      }
+    },
+    "sandeep_1507": [
+      {
+        "file": "sandeep_1507/omr-1.png",
+        "alignment_method": "identity_fallback",
+        "decoded_booklet_id": "1201901",
+        "dynamic_threshold": 0.4895895905792713,
+        "marked_questions": 198,
+        "ambiguous_questions": 2
+      },
+      {
+        "file": "sandeep_1507/omr-2.png",
+        "alignment_method": "identity_fallback",
+        "decoded_booklet_id": "1033867",
+        "dynamic_threshold": 0.4848998039960861,
+        "marked_questions": 177,
+        "ambiguous_questions": 13
+      },
+      {
+        "file": "sandeep_1507/omr-3.png",
+        "alignment_method": "identity_fallback",
+        "decoded_booklet_id": null,
+        "dynamic_threshold": 0.39910632744431496,
+        "marked_questions": 144,
+        "ambiguous_questions": 27
+      }
+    ],
+    "omr_reader_tr": {
+      "pairs_evaluated": 10,
+      "student_id_agreement_rate": 1.0,
+      "question_agreement_rate": 1.0,
+      "pairs": [
+        {
+          "pair_index": 1,
+          "student_id_color": "0244512054",
+          "student_id_bw": "0244512054",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 2,
+          "student_id_color": "0244502046",
+          "student_id_bw": "0244502046",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 3,
+          "student_id_color": "0244512352",
+          "student_id_bw": "0244512352",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 4,
+          "student_id_color": "0244512042",
+          "student_id_bw": "0244512042",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 5,
+          "student_id_color": "0244512045",
+          "student_id_bw": "0244512045",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 6,
+          "student_id_color": "0244512028",
+          "student_id_bw": "0244512028",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 7,
+          "student_id_color": "0244512371",
+          "student_id_bw": "0244512371",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 8,
+          "student_id_color": "0244512058",
+          "student_id_bw": "0244512058",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 9,
+          "student_id_color": "0244512031",
+          "student_id_bw": "0244512031",
+          "question_agreement": 1.0
+        },
+        {
+          "pair_index": 10,
+          "student_id_color": "0244512370",
+          "student_id_bw": "0244512370",
+          "question_agreement": 1.0
+        }
+      ]
+    }
   },
   "performance": {
     "cpu_count": 16,

@@ -18,9 +18,13 @@ OMR/
 │   ├── answer_key.json               # Multi-set answer key and marking weights
 │   ├── code_to_rollno.csv            # sheet_code -> rollno, candidate_name, paper_set
 │   ├── public_template.json          # Template aligned to Udayraj123/OMRChecker Adrian sample
-│   └── public_answer_key.json        # Answer key for the public Adrian sample
+│   ├── public_answer_key.json        # Answer key for the public Adrian sample
+│   ├── public_upsc_template.json     # Template for UPSC-mock camera-angle & 80-GSM scans
+│   ├── public_sample3_colored_template.json # Template for 100-GSM colored mobile-camera sheet
+│   ├── public_sandeep_template.json  # Template for 200-question NEET/JEE scans with Booklet_No ID
+│   └── public_tr_template.json       # Template for 40-question color/BW Turkish exam scans
 ├── data/
-│   ├── raw_public/                   # Downloaded Udayraj123/OMRChecker sample images, PDF, configs
+│   ├── raw_public/                   # Real-world public OMR images, PDF, and reference configs
 │   ├── synthetic_benchmark/          # Clean (100) and stress-test (60) OMR sheets
 │   └── ground_truth.csv              # Ground-truth responses, codes, roll numbers, and scores
 ├── src/
@@ -48,7 +52,8 @@ OMR/
     ├── test_alignment.py
     ├── test_code_mapper.py
     ├── test_bubble_reader.py
-    └── test_end_to_end.py
+    ├── test_end_to_end.py
+    └── test_public_datasets.py
 ```
 
 ---

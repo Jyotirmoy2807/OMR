@@ -4,6 +4,7 @@
   "page_height": 400,
   "dpi": 150,
   "default_bubble_radius": 15.0,
+  "alignment_mode": "sheet_boundary",
   "fiducials": [
     {
       "name": "TL",

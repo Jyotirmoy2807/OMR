@@ -81,6 +81,7 @@ class TemplateConfig(BaseModel):
     page_height: int = Field(gt=0)
     dpi: int = Field(default=200, gt=0)
     default_bubble_radius: float = Field(default=14.0, gt=0.0)
+    alignment_mode: Literal["auto", "fiducial_quad", "sheet_boundary", "resize"] = "auto"
     fiducials: list[FiducialSpec] = Field(min_length=4, max_length=4)
     code_roi: CodeROISpec
     questions: list[QuestionSpec] = Field(min_length=1)

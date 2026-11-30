@@ -268,7 +268,10 @@ def _evaluate_split_with_details(
 
 
 def _evaluate_public_corpus() -> dict[str, Any]:
-    """Evaluate downloaded Udayraj123/OMRChecker Adrian samples against public config."""
+    """Evaluate all downloaded real-world public OMR datasets."""
+    from src.code_mapper import decode_bubble_id
+    from src.schemas import CodeMappingResult
+
     pub_tpl = load_template(BASE_DIR / "configs" / "public_template.json")
     pub_key = load_answer_key(BASE_DIR / "configs" / "public_answer_key.json")
     adrian_imgs = [
@@ -282,24 +285,16 @@ def _evaluate_public_corpus() -> dict[str, Any]:
         page = load_document(img_path)[0]
         aligned = align_sheet(page.image_bgr, pub_tpl, source_path=str(img_path))
         summary = read_bubbles(aligned.warped_norm, pub_tpl)
-        code_res = CodeMapEntry(
-            sheet_code=img_path.stem,
-            rollno=img_path.stem,
-            candidate_name=img_path.stem,
-            paper_set="DEFAULT",
-        )
-        from src.schemas import CodeMappingResult
-
         ev = evaluate_responses(
             sheet_id=img_path.stem,
             alignment=aligned.result,
             code_mapping=CodeMappingResult(
-                decoded_code=code_res.sheet_code,
+                decoded_code=img_path.stem,
                 decoder_used="filename",
                 decode_pass="public",
-                rollno=code_res.rollno,
-                candidate_name=code_res.candidate_name,
-                paper_set=code_res.paper_set,
+                rollno=img_path.stem,
+                candidate_name=img_path.stem,
+                paper_set="DEFAULT",
             ),
             bubble_summary=summary,
             answer_key=pub_key,
@@ -315,7 +310,127 @@ def _evaluate_public_corpus() -> dict[str, Any]:
                 "max_score": ev.max_score,
             }
         )
-    return {"sheets_evaluated": len(sample_records), "samples": sample_records}
+
+    # 2. UPSC-mock multi-angle camera photos + sample3 GSM sheets
+    upsc_tpl = load_template(BASE_DIR / "configs" / "public_upsc_template.json")
+    sample3_colored_tpl = load_template(
+        BASE_DIR / "configs" / "public_sample3_colored_template.json"
+    )
+    upsc_records: list[dict[str, Any]] = []
+    upsc_reads: dict[str, dict[str, list[str]]] = {}
+    for rel, active_tpl in [
+        ("upsc_mock/answer_key.jpg", upsc_tpl),
+        ("upsc_mock/angle-1.jpg", upsc_tpl),
+        ("upsc_mock/angle-2.jpg", upsc_tpl),
+        ("upsc_mock/angle-3.jpg", upsc_tpl),
+        ("sample3_gsm/rgb-100-gsm.jpg", sample3_colored_tpl),
+        ("sample3_gsm/grayscale-80-gsm.jpg", upsc_tpl),
+    ]:
+        p = BASE_DIR / "data" / "raw_public" / rel
+        if not p.exists():
+            continue
+        aligned = align_sheet(load_document(p)[0].image_bgr, active_tpl, source_path=str(p))
+        summary = read_bubbles(aligned.warped_norm, active_tpl)
+        marked_cnt = sum(1 for q in summary.questions if q.selected_options)
+        ambig_cnt = sum(1 for q in summary.questions if q.status == QuestionStatus.AMBIGUOUS)
+        upsc_reads[p.name] = {q.question_id: q.selected_options for q in summary.questions}
+        upsc_records.append(
+            {
+                "file": rel,
+                "alignment_method": aligned.result.method,
+                "dynamic_threshold": summary.dynamic_threshold,
+                "marked_questions": marked_cnt,
+                "ambiguous_questions": ambig_cnt,
+            }
+        )
+
+    angle_consistency: dict[str, float] = {}
+    if "angle-1.jpg" in upsc_reads:
+        base_map = upsc_reads["angle-1.jpg"]
+        for comp_name in ("angle-2.jpg", "angle-3.jpg", "rgb-100-gsm.jpg"):
+            if comp_name in upsc_reads:
+                comp_map = upsc_reads[comp_name]
+                agree = sum(1 for k in base_map if base_map[k] == comp_map[k])
+                angle_consistency[f"angle-1_vs_{comp_name}"] = agree / float(len(base_map))
+
+    # 3. Sandeep-1507 200-question sheets with 7-digit Booklet_No bubble-ID
+    sandeep_tpl = load_template(BASE_DIR / "configs" / "public_sandeep_template.json")
+    sandeep_records: list[dict[str, Any]] = []
+    for rel in ["sandeep_1507/omr-1.png", "sandeep_1507/omr-2.png", "sandeep_1507/omr-3.png"]:
+        p = BASE_DIR / "data" / "raw_public" / rel
+        if not p.exists():
+            continue
+        aligned = align_sheet(load_document(p)[0].image_bgr, sandeep_tpl, source_path=str(p))
+        grid = sandeep_tpl.code_roi.bubble_grid
+        booklet_id = decode_bubble_id(aligned.warped_norm, grid) if grid else None
+        summary = read_bubbles(aligned.warped_norm, sandeep_tpl)
+        sandeep_records.append(
+            {
+                "file": rel,
+                "alignment_method": aligned.result.method,
+                "decoded_booklet_id": booklet_id,
+                "dynamic_threshold": summary.dynamic_threshold,
+                "marked_questions": sum(1 for q in summary.questions if q.selected_options),
+                "ambiguous_questions": sum(
+                    1 for q in summary.questions if q.status == QuestionStatus.AMBIGUOUS
+                ),
+            }
+        )
+
+    # 4. Turkish paired color vs B/W scanned sheets (omr_reader_tr)
+    tr_tpl = load_template(BASE_DIR / "configs" / "public_tr_template.json")
+    tr_grid = tr_tpl.code_roi.bubble_grid
+    tr_pairs: list[dict[str, Any]] = []
+    tr_id_agree = 0
+    tr_q_agree = 0
+    tr_q_total = 0
+    for idx in range(1, 11):
+        pc = BASE_DIR / "data" / "raw_public" / "omr_reader_tr" / f"colored_{idx:02d}.jpg"
+        pb = BASE_DIR / "data" / "raw_public" / "omr_reader_tr" / f"bw_{idx:02d}.jpg"
+        if not pc.exists() or not pb.exists():
+            continue
+        ac = align_sheet(load_document(pc)[0].image_bgr, tr_tpl, source_path=str(pc))
+        ab = align_sheet(load_document(pb)[0].image_bgr, tr_tpl, source_path=str(pb))
+        idc = decode_bubble_id(ac.warped_norm, tr_grid) if tr_grid else None
+        idb = decode_bubble_id(ab.warped_norm, tr_grid) if tr_grid else None
+        bsc = read_bubbles(ac.warped_norm, tr_tpl)
+        bsb = read_bubbles(ab.warped_norm, tr_tpl)
+        if idc is not None and idc == idb:
+            tr_id_agree += 1
+        q_matches = sum(
+            1
+            for qc, qb in zip(bsc.questions, bsb.questions)
+            if qc.selected_options == qb.selected_options and qc.status == qb.status
+        )
+        tr_q_agree += q_matches
+        tr_q_total += len(bsc.questions)
+        tr_pairs.append(
+            {
+                "pair_index": idx,
+                "student_id_color": idc,
+                "student_id_bw": idb,
+                "question_agreement": q_matches / float(len(bsc.questions)),
+            }
+        )
+
+    total_public = (
+        len(sample_records) + len(upsc_records) + len(sandeep_records) + len(tr_pairs) * 2
+    )
+    return {
+        "sheets_evaluated": total_public,
+        "samples": sample_records,
+        "upsc_and_gsm": {
+            "records": upsc_records,
+            "cross_angle_consistency": angle_consistency,
+        },
+        "sandeep_1507": sandeep_records,
+        "omr_reader_tr": {
+            "pairs_evaluated": len(tr_pairs),
+            "student_id_agreement_rate": tr_id_agree / float(len(tr_pairs)) if tr_pairs else 0.0,
+            "question_agreement_rate": tr_q_agree / float(tr_q_total) if tr_q_total else 0.0,
+            "pairs": tr_pairs,
+        },
+    }
 
 
 def _profile_latency_and_throughput(

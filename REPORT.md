@@ -69,7 +69,11 @@ All metrics below were measured programmatically via `benchmarks/run_benchmarks.
 
 - **Clean Confusion Matrix (`20,000` bubbles):** `TP = 4,610`, `TN = 15,390`, `FP = 0`, `FN = 0`; mean dynamic threshold $\tau = 0.4730$.
 - **Stress Confusion Matrix (`12,000` bubbles):** `TP = 2,783`, `TN = 9,217`, `FP = 0`, `FN = 0`; mean dynamic threshold $\tau = 0.4584$.
-- **Public Corpus (`Udayraj123/OMRChecker` `adrian_omr.png`, `adrian_omr_2.png`):** Both sheets aligned via `sheet_boundary_fallback` (`reprojection_error_px = 3.40e-14`, $\tau = 0.4675$), decoded `q1=C, q2=E, q3=A, q4=B, q5=B`, and scored `5.0 / 5.0` against `omrchecker_answer_key.csv`.
+- **Real-World Public Corpora (`31` sheets across `5` datasets):**
+  - `Udayraj123/OMRChecker` (`adrian_omr.png`, `adrian_omr_2.png`): Both aligned via `sheet_boundary_fallback` (`reprojection_error_px = 3.40e-14`, $\tau = 0.4675$), decoded `q1=C, q2=E, q3=A, q4=B, q5=B`, and scored `5.0 / 5.0` against `omrchecker_answer_key.csv`.
+  - `Udayraj123/OMRChecker` (`upsc_mock` & `sample3_gsm`, `6` mobile-camera photos of 100-question sheets): All `6` aligned via `sheet_boundary_fallback`. Cross-angle consistency measured `0.96` (`angle-1` vs `angle-2`), `0.98` (`angle-1` vs `angle-3`), and `0.98` (`angle-1` vs `sample3_gsm/rgb-100-gsm.jpg`).
+  - `Udayraj123/OMRChecker` (`sandeep_1507`, `3` 200-question NEET/JEE scans): Decoded 7-digit `Booklet_No` bubble-IDs accurately on `omr-1.png` (`1201901`, `198` marked) and `omr-2.png` (`1033867`, `177` marked); `omr-3.png` abstained (`decoded_booklet_id = null`, `27` ambiguous) due to an unanchored ~50 px vertical crop shift on the source scan.
+  - `suleymancangungor/omr-reader` (`omr_reader_tr`, `10` paired color vs monochrome B/W scans, `20` sheets total, `40` questions x `5` options + `10`-digit student ID bubble grid): Achieved `10 / 10` (`1.0000`) Student ID agreement and `400 / 400` (`1.0000`) question-level agreement across color and B/W scan pairs.
 
 ![Confusion Matrices](benchmarks/confusion_matrix.png)
 

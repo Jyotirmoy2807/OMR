@@ -318,12 +318,16 @@ def align_sheet(
         dtype=np.float32,
     )
 
+    mode_req = template.alignment_mode
     method = "fiducial_quad"
-    detected_pts = _detect_quadrant_fiducials(pre, template)
-    if detected_pts is None:
-        detected_pts = _detect_global_fiducials(pre, template)
+    detected_pts: Optional[np.ndarray] = None
 
-    if detected_pts is None:
+    if mode_req in ("auto", "fiducial_quad"):
+        detected_pts = _detect_quadrant_fiducials(pre, template)
+        if detected_pts is None:
+            detected_pts = _detect_global_fiducials(pre, template)
+
+    if detected_pts is None and mode_req in ("auto", "sheet_boundary"):
         boundary_pts = _detect_sheet_boundary_quad(gray)
         if boundary_pts is None:
             boundary_pts = _detect_sheet_boundary_quad(pre)
