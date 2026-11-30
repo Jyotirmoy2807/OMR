@@ -1,0 +1,1586 @@
+{
+  "name": "canonical_50q_a4_200dpi",
+  "page_width": 1654,
+  "page_height": 2339,
+  "dpi": 200,
+  "default_bubble_radius": 18.0,
+  "fiducials": [
+    {
+      "name": "TL",
+      "search_quadrant": {
+        "x": 10,
+        "y": 10,
+        "width": 280,
+        "height": 280
+      },
+      "expected_center": {
+        "x": 110.0,
+        "y": 110.0
+      },
+      "min_area": 1200.0,
+      "max_area": 12000.0,
+      "min_solidity": 0.85
+    },
+    {
+      "name": "TR",
+      "search_quadrant": {
+        "x": 1364,
+        "y": 10,
+        "width": 280,
+        "height": 280
+      },
+      "expected_center": {
+        "x": 1544.0,
+        "y": 110.0
+      },
+      "min_area": 1200.0,
+      "max_area": 12000.0,
+      "min_solidity": 0.85
+    },
+    {
+      "name": "BR",
+      "search_quadrant": {
+        "x": 1364,
+        "y": 2049,
+        "width": 280,
+        "height": 280
+      },
+      "expected_center": {
+        "x": 1544.0,
+        "y": 2229.0
+      },
+      "min_area": 1200.0,
+      "max_area": 12000.0,
+      "min_solidity": 0.85
+    },
+    {
+      "name": "BL",
+      "search_quadrant": {
+        "x": 10,
+        "y": 2049,
+        "width": 280,
+        "height": 280
+      },
+      "expected_center": {
+        "x": 110.0,
+        "y": 2229.0
+      },
+      "min_area": 1200.0,
+      "max_area": 12000.0,
+      "min_solidity": 0.85
+    }
+  ],
+  "code_roi": {
+    "mode": "qr_barcode",
+    "roi": {
+      "x": 1220,
+      "y": 130,
+      "width": 220,
+      "height": 220
+    },
+    "padding_ratio": 0.05,
+    "bubble_grid": null
+  },
+  "questions": [
+    {
+      "question_id": "Q01",
+      "question_number": 1,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 520.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q02",
+      "question_number": 2,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 584.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q03",
+      "question_number": 3,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 648.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q04",
+      "question_number": 4,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 712.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q05",
+      "question_number": 5,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 776.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q06",
+      "question_number": 6,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 840.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q07",
+      "question_number": 7,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 904.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q08",
+      "question_number": 8,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 968.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q09",
+      "question_number": 9,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1032.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q10",
+      "question_number": 10,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1096.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q11",
+      "question_number": 11,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1160.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q12",
+      "question_number": 12,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1224.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q13",
+      "question_number": 13,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1288.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q14",
+      "question_number": 14,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1352.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q15",
+      "question_number": 15,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1416.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q16",
+      "question_number": 16,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1480.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q17",
+      "question_number": 17,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1544.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q18",
+      "question_number": 18,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1608.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q19",
+      "question_number": 19,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1672.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q20",
+      "question_number": 20,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1736.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q21",
+      "question_number": 21,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1800.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q22",
+      "question_number": 22,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1864.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q23",
+      "question_number": 23,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1928.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q24",
+      "question_number": 24,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 1992.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q25",
+      "question_number": 25,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 260.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 360.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 460.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 560.0,
+          "y": 2056.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q26",
+      "question_number": 26,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 520.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 520.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q27",
+      "question_number": 27,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 584.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 584.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q28",
+      "question_number": 28,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 648.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 648.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q29",
+      "question_number": 29,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 712.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 712.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q30",
+      "question_number": 30,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 776.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 776.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q31",
+      "question_number": 31,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 840.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 840.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q32",
+      "question_number": 32,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 904.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 904.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q33",
+      "question_number": 33,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 968.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 968.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q34",
+      "question_number": 34,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1032.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1032.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q35",
+      "question_number": 35,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1096.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1096.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q36",
+      "question_number": 36,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1160.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1160.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q37",
+      "question_number": 37,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1224.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1224.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q38",
+      "question_number": 38,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1288.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1288.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q39",
+      "question_number": 39,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1352.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1352.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q40",
+      "question_number": 40,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1416.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1416.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q41",
+      "question_number": 41,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1480.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1480.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q42",
+      "question_number": 42,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1544.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1544.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q43",
+      "question_number": 43,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1608.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1608.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q44",
+      "question_number": 44,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1672.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1672.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q45",
+      "question_number": 45,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1736.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1736.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q46",
+      "question_number": 46,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1800.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1800.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q47",
+      "question_number": 47,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1864.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1864.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q48",
+      "question_number": 48,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1928.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1928.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q49",
+      "question_number": 49,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 1992.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 1992.0,
+          "radius": 18.0
+        }
+      ]
+    },
+    {
+      "question_id": "Q50",
+      "question_number": 50,
+      "bubbles": [
+        {
+          "option": "A",
+          "x": 1000.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "B",
+          "x": 1100.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "C",
+          "x": 1200.0,
+          "y": 2056.0,
+          "radius": 18.0
+        },
+        {
+          "option": "D",
+          "x": 1300.0,
+          "y": 2056.0,
+          "radius": 18.0
+        }
+      ]
+    }
+  ]
+}
