@@ -69,17 +69,51 @@ All metrics below were measured programmatically via `benchmarks/run_benchmarks.
 
 - **Clean Confusion Matrix (`20,000` bubbles):** `TP = 4,610`, `TN = 15,390`, `FP = 0`, `FN = 0`; mean dynamic threshold $\tau = 0.4730$.
 - **Stress Confusion Matrix (`12,000` bubbles):** `TP = 2,783`, `TN = 9,217`, `FP = 0`, `FN = 0`; mean dynamic threshold $\tau = 0.4584$.
-- **Real-World Public Corpora (`31` sheets across `5` datasets):**
-  - `Udayraj123/OMRChecker` (`adrian_omr.png`, `adrian_omr_2.png`): Both aligned via `sheet_boundary_fallback` (`reprojection_error_px = 3.40e-14`, $\tau = 0.4675$), decoded `q1=C, q2=E, q3=A, q4=B, q5=B`, and scored `5.0 / 5.0` against `omrchecker_answer_key.csv`.
-  - `Udayraj123/OMRChecker` (`upsc_mock` & `sample3_gsm`, `6` mobile-camera photos of 100-question sheets): All `6` aligned via `sheet_boundary_fallback`. Cross-angle consistency measured `0.96` (`angle-1` vs `angle-2`), `0.98` (`angle-1` vs `angle-3`), and `0.98` (`angle-1` vs `sample3_gsm/rgb-100-gsm.jpg`).
-  - `Udayraj123/OMRChecker` (`sandeep_1507`, `3` 200-question NEET/JEE scans): Decoded 7-digit `Booklet_No` bubble-IDs accurately on `omr-1.png` (`1201901`, `198` marked) and `omr-2.png` (`1033867`, `177` marked); `omr-3.png` abstained (`decoded_booklet_id = null`, `27` ambiguous) due to an unanchored ~50 px vertical crop shift on the source scan.
-  - `suleymancangungor/omr-reader` (`omr_reader_tr`, `10` paired color vs monochrome B/W scans, `20` sheets total, `40` questions x `5` options + `10`-digit student ID bubble grid): Achieved `10 / 10` (`1.0000`) Student ID agreement and `400 / 400` (`1.0000`) question-level agreement across color and B/W scan pairs.
 
 ![Confusion Matrices](benchmarks/confusion_matrix.png)
 
 ![Fill Score Distributions](benchmarks/fill_score_distribution.png)
 
-### 3.2 Perturbation Stress-Test Breakdown
+### 3.2 Real-World Public Dataset Evaluation (`31` Sheets Across `5` Datasets)
+
+To evaluate generalization beyond controlled test sheets, the pipeline was tested on `31` real-world scanned and camera-captured OMR sheets collected from `Udayraj123/OMRChecker` and `suleymancangungor/omr-reader` (measured in `benchmarks/metrics.json` and verified in `tests/test_public_datasets.py`). Unlike the synthetic splits, these real sheets exhibit paper curl, non-uniform mobile camera tilt, scan crop drift, and monochrome scanner thresholding, producing genuine ambiguities and failure cases:
+
+#### A. `Udayraj123/OMRChecker` — `adrian` (`2` scans + `2`-page PDF, `5` questions x `5` options)
+
+| File | Alignment Method | Reproj Error (px) | Dynamic $\tau$ | Decoded Responses | Score / Max |
+|---|---|---:|---:|---|---:|
+| `adrian_omr.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `C, E, A, B, B` | `5.0 / 5.0` |
+| `adrian_omr_2.png` | `sheet_boundary_fallback` | `3.40e-14` | `0.4675` | `C, E, A, B, B` | `5.0 / 5.0` |
+
+#### B. `Udayraj123/OMRChecker` — `upsc_mock` & `sample3_gsm` (`6` real mobile-camera & xeroxed 100-question sheets)
+
+| File | Capture Condition | Alignment Method | Dynamic $\tau$ | Marked Questions | Ambiguous Questions |
+|---|---|---|---:|---:|---:|
+| `upsc_mock/answer_key.jpg` | Mobile camera photo on dark desk | `sheet_boundary_fallback` | `0.4640` | `81` | `14` |
+| `upsc_mock/angle-1.jpg` | Mobile camera, mild tilt | `sheet_boundary_fallback` | `0.4170` | `73` | `5` |
+| `upsc_mock/angle-2.jpg` | Mobile camera, steep tilt | `sheet_boundary_fallback` | `0.3541` | `69` | `4` |
+| `upsc_mock/angle-3.jpg` | Mobile camera, opposite tilt | `sheet_boundary_fallback` | `0.3803` | `71` | `6` |
+| `sample3_gsm/rgb-100-gsm.jpg` | 100-GSM colored sheet photo | `sheet_boundary_fallback` | `0.5157` | `73` | `2` |
+| `sample3_gsm/grayscale-80-gsm.jpg` | 80-GSM thin xeroxed scan | `sheet_boundary_fallback` | `0.4663` | `81` | `14` |
+
+- **Cross-Angle & Cross-Paper Consistency:** Comparing `angle-1.jpg` against `angle-2.jpg` yielded `96.0%` (`96/100`) exact selected-option agreement (`9` total status/option differences, primarily `SINGLE_MARK` vs `AMBIGUOUS` shifts under steep perspective tilt); `angle-1.jpg` vs `angle-3.jpg` yielded `98.0%` (`98/100`); and `angle-1.jpg` vs `sample3_gsm/rgb-100-gsm.jpg` yielded `98.0%` (`98/100`).
+- **Observed Real-World Limitation:** On `upsc_mock/answer_key.jpg` (`76 SINGLE_MARK`, `10 BLANK`, `14 AMBIGUOUS`) and `grayscale-80-gsm.jpg`, slight non-planar paper curl introduces `3-5` px local warp drift in interior columns, pushing `14` borderline marks into the ambiguity review band rather than hard misclassifications.
+
+#### C. `Udayraj123/OMRChecker` — `sandeep_1507` (`3` 200-question NEET/JEE scans with 7-digit `Booklet_No` bubble-ID)
+
+| File | Alignment Mode | Decoded `Booklet_No` | Ground-Truth Printed ID | Dynamic $\tau$ | Marked / 200 | Ambiguous / 200 | Outcome |
+|---|---|---|---|---:|---:|---:|---|
+| `omr-1.png` | `resize` (`identity_fallback`) | `1201901` | `1201901` | `0.4896` | `198` | `2` | ID matched (`7/7` digits) |
+| `omr-2.png` | `resize` (`identity_fallback`) | `1033867` | `1033867` | `0.4849` | `177` | `13` | ID matched (`7/7` digits) |
+| `omr-3.png` | `resize` (`identity_fallback`) | `null` (abstained) | `1573944` | `0.3991` | `144` | `27` | Failed ID decode due to ~50 px scan shift |
+
+- **Observed Real-World Failure (`omr-3.png`):** `omr-3.png` was scanned with a ~50 px vertical crop shift relative to `omr-1.png`. Because this layout lacks 4 corner square fiducials and `alignment_mode = "resize"` scales globally without local timing-track anchoring, the `Booklet_No` bubble grid drifted off-center and triggered a clean abstention (`null`) alongside `27` ambiguous questions.
+
+#### D. `suleymancangungor/omr-reader` — `omr_reader_tr` (`20` paired color & monochrome B/W scans, `40` questions x `5` options + 10-digit Student ID)
+
+- Across all `10` paired student sheets (`colored_01..10.jpg` vs hard-thresholded monochrome `bw_01..10.jpg`), the pipeline achieved **`10 / 10` (`100.0%`) Student ID agreement** (`0244512054`, `0244502046`, `0244512352`, `0244512042`, `0244512045`, `0244512028`, `0244512371`, `0244512058`, `0244512031`, `0244512370`) and **`400 / 400` (`100.0%`) question-level agreement** (`24` single-marked, `16` blank per sheet on sampled pairs, `0` ambiguous). Note that column 1 of the printed Turkish student ID grid uses character labels (`B, G, D, Y, ...` mapped to digits `0..9` in row order), so printed `B244512054` decodes to numeric `0244512054`.
+
+### 3.3 Perturbation Stress-Test Breakdown
 
 | Perturbation Group | Sheets | Bubble F1 | Question Accuracy | Code Accuracy | Abstention Rate | Expected Flag Match | Mean Reproj Error (px) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -106,7 +140,7 @@ All metrics below were measured programmatically via `benchmarks/run_benchmarks.
 
 ![Stress Degradation Chart](benchmarks/stress_degradation.png)
 
-### 3.3 Latency & Multi-Core Throughput
+### 3.4 Latency & Multi-Core Throughput
 
 Measured on a 16-CPU Windows host (`cpu_count = 16`):
 
@@ -130,14 +164,15 @@ Batch throughput scaling across all 100 clean sheets (with `--no-overlays` equiv
 
 ![Latency and Throughput Profile](benchmarks/latency_profile.png)
 
-### 3.4 Failure-Mode Autopsy & Engineering Diagnostics
+### 3.5 Failure-Mode Autopsy & Engineering Diagnostics
 
-In the final benchmark run (`benchmarks/metrics.json`), `stress_failure_autopsy` is empty (`0` misclassifications and `100%` expected review-flag matching across all `60` stress sheets, with `12 / 60 = 20.0%` abstained intentionally into human audit). However, stress testing surfaced four critical edge-case mechanisms and runtime bottlenecks that directly shaped the final design:
+Real-world testing and controlled stress testing surfaced concrete failure boundaries and calibration mechanisms:
 
-1. **Circle-vs-Square Fiducial Confusion Under Global Search:** When `±5°..±15°` rotations pushed corner fiducials outside tight quadrant boxes, an early global fallback accepted contours with `rect_extent >= 0.72` and filtered by median candidate area. Because 45+ filled circular bubbles have `rect_extent = pi / 4 ~ 0.785`, bubbles outnumbered the 4 square fiducials and hijacked the median filter. Raising `rect_extent >= 0.84`, adding polygon approximation bounds (`4..6` vertices), and anchoring global candidate filtering on the largest consistent square area eliminated this failure mode (`0.0025` px mean error at `±15°`).
-2. **Morphological Kernel Scaling on Compact Sheets:** Scaling `bg_kernel_size` linearly with page width produced a `15 x 15` closing kernel on `300 x 400` public sheets, which was smaller than the `25 x 25` filled bubbles and caused hollow dark-bubble centers during illumination division. Enforcing a lower bound `max(39, int(round(0.14 * min(w, h))))` preserved full fill contrast on both compact public sheets and `1654 x 2339` A4 scans.
-3. **Otsu Plateau Sensitivity to Isolated Borderline Marks:** On sheets with sharp bimodal separation, adding a single borderline mark shifts the flat Otsu valley edge by one side or the other. Initializing with mean plateau Otsu and running three cluster-median midpoint updates anchored $\tau$ cleanly around `0.45..0.48`.
-4. **Throughput Bottleneck & Sub-Linear Scaling:** Morphological closing (`85 x 85` at full `1654 x 2339` resolution, invoked before and after warping) accounts for `66.1%` of single-core latency (`354.0 ms`), while OpenCV's internal thread pool and Windows `spawn` IPC overhead flatten multiprocessing gains past 4 workers (`3.13 -> 3.31 sheets/sec`).
+1. **Unanchored Scan Crop Shift (`sandeep_1507/omr-3.png`):** When an OMR form lacks 4 corner square fiducials and is pre-cropped on a flatbed scanner with a ~50 px vertical margin offset (`omr-3.png`), `alignment_mode = "resize"` scales globally without correcting the vertical offset. This caused `Booklet_No` decoding to fail (`null` instead of `1573944`) and produced `27` ambiguous rows. Supporting timing-track or internal anchor-mark registration is the primary next improvement for fiducial-less flatbed scans.
+2. **Non-Planar Paper Curl Under Mobile Camera Tilt (`upsc_mock` & `sample3_gsm`):** Planar homography from 4 outer page corners leaves `3-5` px residual distortion near interior bubble columns when thin `80-GSM` paper curls on a desk (`answer_key.jpg`: `14` ambiguous questions; `angle-1` vs `angle-2`: `9` status/selection differences out of `100`). The dynamic ambiguity band `[tau - 0.06, tau + 0.06]` routes these borderline detections to human review instead of emitting silent errors.
+3. **Circle-vs-Square Fiducial Confusion Under Global Search:** When `±5°..±15°` rotations pushed corner fiducials outside tight quadrant boxes, an early global fallback accepted contours with `rect_extent >= 0.72` and filtered by median candidate area. Because 45+ filled circular bubbles have `rect_extent = pi / 4 ~ 0.785`, bubbles outnumbered the 4 square fiducials and hijacked the median filter. Raising `rect_extent >= 0.84`, adding polygon approximation bounds (`4..6` vertices), and anchoring global candidate filtering on the largest consistent square area eliminated this failure mode (`0.0025` px mean error at `±15°`).
+4. **Morphological Kernel Scaling on Compact Sheets:** Scaling `bg_kernel_size` linearly with page width produced a `15 x 15` closing kernel on `300 x 400` public sheets, which was smaller than the `25 x 25` filled bubbles and caused hollow dark-bubble centers during illumination division. Enforcing a lower bound `max(39, int(round(0.14 * min(w, h))))` preserved full fill contrast on both compact public sheets and `1654 x 2339` A4 scans.
+5. **Otsu Plateau Sensitivity & Throughput Bottleneck:** Initializing 1D Otsu across plateau-optimal bins plus 3 cluster-median midpoint updates stabilized $\tau$ against isolated borderline marks. On the runtime side, `85 x 85` morphological closing accounts for `66.1%` of single-core latency (`354.0 ms`), while OpenCV's internal thread pool and Windows `spawn` IPC overhead flatten multiprocessing scaling past 4 workers (`3.13 -> 3.31 sheets/sec`).
 
 ---
 
@@ -156,12 +191,18 @@ python main.py evaluate --input data/synthetic_benchmark/clean --output outputs/
 # 4. Evaluate a single stressed sheet and inspect review_queue.csv
 python main.py evaluate --input data/synthetic_benchmark/stress/stress_0049.png --output outputs/single_stress
 
-# 5. Evaluate the downloaded public OMRChecker sample using its matching template/key
+# 5. Evaluate real-world public OMR datasets
 python main.py evaluate --input data/raw_public/adrian/adrian_omr.png --output outputs/public_adrian --template configs/public_template.json --answer-key configs/public_answer_key.json
+python main.py evaluate --input data/raw_public/upsc_mock/angle-1.jpg --output outputs/public_upsc --template configs/public_upsc_template.json
+python main.py evaluate --input data/raw_public/sandeep_1507/omr-1.png --output outputs/public_sandeep --template configs/public_sandeep_template.json
+python main.py evaluate --input data/raw_public/omr_reader_tr/colored_01.jpg --output outputs/public_tr --template configs/public_tr_template.json
 
-# 6. Run full benchmark suite (outputs metrics.json and 4 PNG plots)
+# 6. Run real-world public dataset tests specifically
+python -m pytest tests/test_public_datasets.py -v
+
+# 7. Run full benchmark suite (outputs metrics.json and 4 PNG plots)
 python main.py benchmark --output benchmarks
 
-# 7. Run complete automated test suite
+# 8. Run complete automated test suite (19 tests)
 python -m pytest -v
 ```

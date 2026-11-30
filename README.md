@@ -91,9 +91,12 @@ OMR/
   ```powershell
   python main.py evaluate --input data/synthetic_benchmark/stress/stress_0049.png --output outputs/single_stress
   ```
-- **Public sample evaluation:**
+- **Public sample evaluation (real-world datasets):**
   ```powershell
   python main.py evaluate --input data/raw_public/adrian/adrian_omr.png --output outputs/public_adrian --template configs/public_template.json --answer-key configs/public_answer_key.json
+  python main.py evaluate --input data/raw_public/upsc_mock/angle-1.jpg --output outputs/public_upsc --template configs/public_upsc_template.json
+  python main.py evaluate --input data/raw_public/sandeep_1507/omr-1.png --output outputs/public_sandeep --template configs/public_sandeep_template.json
+  python main.py evaluate --input data/raw_public/omr_reader_tr/colored_01.jpg --output outputs/public_tr --template configs/public_tr_template.json
   ```
 - **Run full benchmark suite and generate diagnostic charts:**
   ```powershell
@@ -104,6 +107,17 @@ OMR/
   python main.py generate-data --seed 42
   ```
 
+---
+
+## Real-World Public Datasets Included (`data/raw_public/`)
+
+| Dataset | Source | Sheets | Summary of Measured Results |
+|---|---|---:|---|
+| `adrian` | `Udayraj123/OMRChecker` | 2 + PDF | `5.0 / 5.0` exact match via `sheet_boundary_fallback` |
+| `upsc_mock` & `sample3_gsm` | `Udayraj123/OMRChecker` | 6 | Mobile-camera photos & 80-GSM xerox; `96%`–`98%` cross-angle agreement (`4`–`14` ambiguous marks from paper curl) |
+| `sandeep_1507` | `Udayraj123/OMRChecker` | 3 | `200`-question NEET/JEE scans; decoded `1201901` (`omr-1`) & `1033867` (`omr-2`), abstained on shifted `omr-3` (`null`) |
+| `omr_reader_tr` | `suleymancangungor/omr-reader` | 20 | `10` paired color vs monochrome B/W scans; `10/10` ID agreement and `400/400` question agreement |
+
 Each evaluation run exports:
 - `results.csv` and `results.json` (per-sheet scores, thresholds, alignment diagnostics, and question breakdowns)
 - `review_queue.csv` (flagged sheets with machine-readable flags such as `UNREADABLE_CODE`, `UNMAPPED_CODE`, `DUPLICATE_ROLLNO`, `MULTI_MARK_DETECTED`, `AMBIGUOUS_MARKS`)
@@ -113,9 +127,14 @@ Each evaluation run exports:
 
 ## Testing
 
-Run the full test suite:
+Run the full test suite (all `19` unit, integration, and real-world public dataset tests):
 ```powershell
 python -m pytest -v
+```
+
+Run only the real-world public dataset verification tests:
+```powershell
+python -m pytest tests/test_public_datasets.py -v
 ```
 
 For full algorithm details and empirical benchmark results, see [REPORT.md](REPORT.md).
