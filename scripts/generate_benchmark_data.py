@@ -159,9 +159,9 @@ def build_public_adrian_configs() -> tuple[TemplateConfig, AnswerKeyConfig]:
     opts = ["A", "B", "C", "D", "E"]
     questions = []
     for q_idx in range(5):
-        y = 60.0 + 12.5 + q_idx * 52.0
+        y = 74.0 + q_idx * 51.0
         bubbles = [
-            BubbleCoord(option=opt, x=65.0 + 12.5 + opt_idx * 41.0, y=y, radius=12.5)
+            BubbleCoord(option=opt, x=79.0 + opt_idx * 40.0, y=y, radius=15.0)
             for opt_idx, opt in enumerate(opts)
         ]
         questions.append(
@@ -172,7 +172,7 @@ def build_public_adrian_configs() -> tuple[TemplateConfig, AnswerKeyConfig]:
         page_width=w,
         page_height=h,
         dpi=150,
-        default_bubble_radius=12.5,
+        default_bubble_radius=15.0,
         fiducials=fiducials,
         code_roi=CodeROISpec(
             mode="qr_barcode",

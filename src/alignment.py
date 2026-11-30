@@ -28,8 +28,10 @@ class AlignedSheet:
 def normalize_illumination(gray: np.ndarray, bg_kernel_size: int = 85) -> np.ndarray:
     """Normalize uneven illumination using morphological closing background division."""
     h, w = gray.shape[:2]
-    scaled_k = int(round(bg_kernel_size * min(w, h) / 1654.0))
-    k = max(15, min(bg_kernel_size, scaled_k) if min(w, h) < 1200 else bg_kernel_size)
+    if min(w, h) < 1200:
+        k = max(39, int(round(min(w, h) * 0.14)))
+    else:
+        k = max(39, bg_kernel_size)
     if k % 2 == 0:
         k += 1
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
@@ -93,7 +95,12 @@ def _extract_square_candidates(
         if aspect < 0.72:
             continue
         rect_extent = area / (rw * rh)
-        if rect_extent < 0.72:
+        # Reject circular bubbles (pi/4 ~ 0.785) and non-square blobs
+        if rect_extent < 0.84:
+            continue
+        peri = float(cv2.arcLength(cnt, True))
+        approx = cv2.approxPolyDP(cnt, 0.04 * peri, True)
+        if len(approx) < 4 or len(approx) > 6:
             continue
 
         moments = cv2.moments(cnt)
@@ -177,8 +184,8 @@ def _detect_global_fiducials(
     """Fallback fiducial search across full image for larger rotations or shifts."""
     img_h, img_w = preprocessed.shape[:2]
     area_scale = (img_w / float(template.page_width)) * (img_h / float(template.page_height))
-    min_a = min(f.min_area for f in template.fiducials) * area_scale * 0.45
-    max_a = max(f.max_area for f in template.fiducials) * area_scale * 1.80
+    min_a = min(f.min_area for f in template.fiducials) * min(area_scale, 1.0) * 0.50
+    max_a = max(f.max_area for f in template.fiducials) * max(area_scale, 1.0) * 1.80
     min_sol = min(f.min_solidity for f in template.fiducials)
 
     _, otsu = cv2.threshold(preprocessed, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
@@ -196,12 +203,12 @@ def _detect_global_fiducials(
     if len(cands) < 4:
         return None
 
-    # Keep candidates with consistent median fiducial area, then pick extremes per corner
-    areas = np.array([c[2] for c in cands], dtype=np.float32)
-    med_area = float(np.median(areas))
-    consistent = [c for c in cands if 0.55 * med_area <= c[2] <= 1.65 * med_area]
+    # Prefer largest consistent square candidates (avoid small artifacts winning median)
+    cands_sorted = sorted(cands, key=lambda c: c[2], reverse=True)
+    ref_area = cands_sorted[0][2]
+    consistent = [c for c in cands_sorted if 0.50 * ref_area <= c[2] <= 1.65 * ref_area]
     if len(consistent) < 4:
-        consistent = cands
+        consistent = cands_sorted
 
     pts = np.array([[c[0], c[1]] for c in consistent], dtype=np.float32)
     image_corners = np.array(
